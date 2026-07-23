@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simran — Freelance Video Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14120f;
+    --panel:#1c1914;
+    --panel-2:#211d17;
+    --line:#3a352c;
+    --text:#f3efe7;
+    --text-dim:#a39c8e;
+    --accent:#20b2aa;
+    --accent-2:#34d1bf;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    overflow-x:hidden;
+  }
+  .mono{font-family:'JetBrains Mono', monospace;}
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--accent);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:8px; height:8px;
+    background:var(--accent);
+    border-radius:50%;
+    display:inline-block;
+    animation:pulse 1.6s infinite;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:1;}
+    50%{opacity:.25;}
+  }
+  section{
+    padding:110px 8vw;
+    max-width:1300px;
+    margin:0 auto;
+    position:relative;
+    scroll-margin-top:90px;
+  }
+  @media (max-width:700px){
+    section{padding:80px 6vw;}
+  }
+
+  /* reveal on scroll */
+  .reveal{opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+  @media (prefers-reduced-motion: reduce){
+    .reveal{opacity:1; transform:none; transition:none;}
+  }
+
+  /* hero entrance */
+  @keyframes fadeUp{
+    from{opacity:0; transform:translateY(18px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  .hero-in{
+    opacity:0;
+    animation:fadeUp .8s ease forwards;
+  }
+  .hero-in.d1{animation-delay:.05s;}
+  .hero-in.d2{animation-delay:.2s;}
+  .hero-in.d3{animation-delay:.35s;}
+  .hero-in.d4{animation-delay:.5s;}
+  @media (prefers-reduced-motion: reduce){
+    .hero-in{opacity:1; animation:none;}
+  }
+
+  /* staggered grid reveal */
+  .work-grid .card, .why-grid .why-item{
+    opacity:0;
+    transform:translateY(20px);
+    transition:opacity .6s ease, transform .6s ease, border-color .25s, box-shadow .25s;
+  }
+  .work-grid.in .card, .why-grid.in .why-item{
+    opacity:1;
+    transform:translateY(0);
+  }
+  .work-grid.in .card:nth-child(1), .why-grid.in .why-item:nth-child(1){transition-delay:.05s;}
+  .work-grid.in .card:nth-child(2), .why-grid.in .why-item:nth-child(2){transition-delay:.16s;}
+  .work-grid.in .card:nth-child(3), .why-grid.in .why-item:nth-child(3){transition-delay:.27s;}
+  .work-grid.in .card:nth-child(4){transition-delay:.05s;}
+  .work-grid.in .card:nth-child(5){transition-delay:.16s;}
+  .work-grid.in .card:nth-child(6){transition-delay:.27s;}
+  .work-grid.in .card:nth-child(7){transition-delay:.38s;}
+  .why-grid.in .why-item:nth-child(4){transition-delay:.38s;}
+  @media (prefers-reduced-motion: reduce){
+    .work-grid .card, .why-grid .why-item{opacity:1; transform:none; transition:none;}
+  }
+
+  /* subtle lift on stat + tool rows */
+  .stat, .tool-row{transition:transform .3s ease;}
+  .stat:hover{transform:translateX(4px);}
+  .tool-row:hover{transform:translateX(6px);}
+  .tool-row:hover .name{color:var(--accent-2);}
+  .tool-row .name{transition:color .25s ease;}
+
+  /* nav logo dot pulse */
+  nav .logo span{
+    display:inline-block;
+    animation:pulse 2.2s infinite;
+  }
+
+  /* contact section stagger */
+  .contact .stagger-in{
+    opacity:0;
+    transform:translateY(18px);
+    transition:opacity .7s ease, transform .7s ease;
+  }
+  .contact.in .stagger-in{opacity:1; transform:translateY(0);}
+  .contact.in .s1{transition-delay:.05s;}
+  .contact.in .s2{transition-delay:.18s;}
+  .contact.in .s3{transition-delay:.31s;}
+  @media (prefers-reduced-motion: reduce){
+    .contact .stagger-in{opacity:1; transform:none; transition:none;}
+  }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:22px 8vw;
+    background:linear-gradient(to bottom, rgba(20,18,15,.9), transparent);
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    letter-spacing:.05em;
+  }
+  nav .logo{color:var(--text); font-weight:500;}
+  nav .logo span{color:var(--accent);}
+  nav a{
+    color:var(--text-dim);
+    text-decoration:none;
+    margin-left:26px;
+    transition:color .2s;
+  }
+  nav a:hover{color:var(--text);}
+  nav .links{display:flex; align-items:center;}
+  nav .contact-info{
+    display:flex;
+    gap:20px;
+    color:var(--text-dim);
+    margin-left:26px;
+    padding-left:26px;
+    border-left:1px solid var(--line);
+  }
+  nav .contact-info a{margin-left:0;}
+  @media (max-width:900px){
+    nav .contact-info{display:none;}
+  }
+  @media (max-width:700px){
+    nav .links{display:none;}
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding-top:40px;
+    padding-bottom:60px;
+  }
+  .hero h1{
+    font-family:'Bebas Neue', sans-serif;
+    font-size:clamp(70px, 15vw, 180px);
+    line-height:.88;
+    letter-spacing:.01em;
+    color:var(--text);
+  }
+  .hero h1.hi-line{
+    font-family:'Bebas Neue', sans-serif;
+    font-size:clamp(70px, 12vw, 150px);
+    line-height:1;
+    letter-spacing:.02em;
+    color:var(--text);
+    text-align:center;
+    width:100%;
+  }
+  .hero h1 em{
+    font-style:normal;
+    color:transparent;
+    -webkit-text-stroke:1.5px var(--text);
+  }
+  .hero .role{
+    font-family:'Bebas Neue', sans-serif;
+    font-size:clamp(20px,3vw,32px);
+    letter-spacing:.06em;
+    color:var(--accent);
+    margin-top:6px;
+  }
+  .hero .role.role-center{
+    width:100%;
+    text-align:center;
+    margin-top:2px;
+  }
+  .hero p.sub{
+    max-width:560px;
+    margin:26px auto 0;
+    color:var(--text-dim);
+    font-size:16px;
+    line-height:1.7;
+    text-align:center;
+  }
+
+  /* timeline scrubber - signature element */
+  .scrubber-wrap{
+    margin-top:70px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:22px 24px 18px;
+  }
+  .scrubber-top{
+    display:flex;
+    justify-content:space-between;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--text-dim);
+    letter-spacing:.05em;
+    margin-bottom:14px;
+  }
+  .scrubber-top .rec{color:var(--accent); display:flex; align-items:center; gap:6px;}
+  .scrubber-top .rec::before{
+    content:""; width:6px; height:6px; border-radius:50%;
+    background:var(--accent); animation:pulse 1.2s infinite;
+  }
+  .track{
+    position:relative;
+    height:52px;
+    background:
+      repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 25%),
+      var(--panel-2);
+    border-radius:4px;
+    overflow:visible;
+  }
+  .track .waveform{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    gap:3px;
+    padding:0 4px;
+    opacity:.5;
+  }
+  .track .waveform span{
+    flex:1;
+    background:var(--accent-2);
+    border-radius:1px;
+    animation:wave 2.4s ease-in-out infinite;
+  }
+  @keyframes wave{
+    0%,100%{transform:scaleY(.3);}
+    50%{transform:scaleY(1);}
+  }
+  .track .fill{
+    position:absolute; top:0; left:0; bottom:0;
+    width:33%; /* 4 months of a ~12mo runway, purely visual */
+    background:linear-gradient(90deg, rgba(32,178,170,.18), rgba(32,178,170,.05));
+    border-right:2px solid var(--accent);
+  }
+  .playhead{
+    position:absolute;
+    top:-8px; bottom:-8px;
+    left:33%;
+    width:2px;
+    background:var(--accent);
+  }
+  .playhead::before{
+    content:"";
+    position:absolute; top:-6px; left:50%;
+    transform:translateX(-50%);
+    width:0; height:0;
+    border-left:6px solid transparent;
+    border-right:6px solid transparent;
+    border-top:7px solid var(--accent);
+  }
+  .marker{
+    position:absolute;
+    bottom:-26px;
+    transform:translateX(-50%);
+    text-align:center;
+  }
+  .marker .diamond{
+    width:9px; height:9px;
+    background:var(--text);
+    transform:rotate(45deg);
+    margin:0 auto 6px;
+    border:1px solid var(--bg);
+  }
+  .marker span{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    color:var(--text-dim);
+    white-space:nowrap;
+  }
+  .scrubber-bottom{
+    display:flex;
+    justify-content:space-between;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--text-dim);
+    margin-top:38px;
+  }
+
+  /* ---------- SECTION HEADERS ---------- */
+  .sec-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    border-bottom:1px solid var(--line);
+    padding-bottom:20px;
+    margin-bottom:50px;
+  }
+  .sec-head h2{
+    font-family:'Bebas Neue', sans-serif;
+    font-size:clamp(34px,5vw,54px);
+    letter-spacing:.01em;
+  }
+  .sec-head .tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--text-dim);
+  }
+
+  /* ---------- ABOUT ---------- */
+  .about-grid{
+    display:grid;
+    grid-template-columns:1fr 1.4fr;
+    gap:60px;
+  }
+  @media (max-width:800px){
+    .about-grid{grid-template-columns:1fr;}
+  }
+  .about-grid p{
+    color:var(--text-dim);
+    line-height:1.85;
+    font-size:16px;
+    margin-bottom:18px;
+  }
+  .about-grid p strong{color:var(--text); font-weight:600;}
+  .stat-list{display:flex; flex-direction:column; gap:22px;}
+  .stat{
+    border-left:2px solid var(--accent);
+    padding-left:18px;
+  }
+  .stat .num{
+    font-family:'Bebas Neue', sans-serif;
+    font-size:44px;
+    color:var(--text);
+    line-height:1;
+  }
+  .stat .label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--text-dim);
+    letter-spacing:.05em;
+    margin-top:6px;
+  }
+
+  /* ---------- TOOLS (track labels) ---------- */
+  .tools{
+    margin-top:70px;
+  }
+  .languages{
+    display:flex;
+    gap:40px;
+    margin-top:36px;
+    flex-wrap:wrap;
+  }
+  .lang-item{
+    font-family:'JetBrains Mono', monospace;
+    font-size:14px;
+    color:var(--text-dim);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .lang-item .flag{font-size:18px;}
+  .lang-item em{
+    font-style:normal;
+    color:var(--accent-2);
+  }
+  .tool-row{
+    display:flex;
+    align-items:center;
+    border-top:1px solid var(--line);
+    padding:16px 0;
+    gap:24px;
+  }
+  .tool-row:last-child{border-bottom:1px solid var(--line);}
+  .tool-row .ch{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--accent-2);
+    font-size:13px;
+    width:56px;
+    flex-shrink:0;
+  }
+  .tool-row .name{
+    font-size:17px;
+    font-weight:500;
+  }
+  .tool-row .desc{
+    color:var(--text-dim);
+    font-size:14px;
+    margin-left:auto;
+    text-align:right;
+    max-width:340px;
+  }
+  @media (max-width:700px){
+    .tool-row{flex-wrap:wrap;}
+    .tool-row .desc{text-align:left; margin-left:0; max-width:100%;}
+  }
+
+  /* ---------- WORK ---------- */
+  .work-tabs{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:36px;
+  }
+  .tab-btn{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:.03em;
+    color:var(--text-dim);
+    background:none;
+    border:1px solid var(--line);
+    border-radius:30px;
+    padding:10px 20px;
+    cursor:pointer;
+    transition:border-color .2s, color .2s, background .2s;
+  }
+  .tab-btn:hover{color:var(--text); border-color:var(--text-dim);}
+  .tab-btn.active{
+    color:var(--accent);
+    border-color:var(--accent);
+    background:rgba(32,178,170,.08);
+  }
+  .cat-desc-wrap{
+    margin-bottom:36px;
+  }
+  .cat-desc{
+    display:none;
+    text-align:center;
+    max-width:600px;
+    margin:0 auto;
+    color:var(--text-dim);
+    font-size:15px;
+    line-height:1.7;
+  }
+  .cat-desc.cat-visible{display:block;}
+  .work-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));
+    gap:28px;
+  }
+  .work-grid .card{display:none;}
+  .work-grid .card.cat-visible{display:flex; flex-direction:column;}
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:6px;
+    overflow:hidden;
+    transition:border-color .25s, transform .25s;
+  }
+  .card:hover{border-color:var(--accent); transform:translateY(-4px);}
+  .card .frame{
+    aspect-ratio:16/9;
+    background:
+      linear-gradient(135deg, #26221b, #1a1712);
+    position:relative;
+    display:flex; align-items:center; justify-content:center;
+    border-bottom:1px solid var(--line);
+  }
+  .card .frame .play{
+    width:52px; height:52px;
+    border-radius:50%;
+    border:1.5px solid var(--text-dim);
+    display:flex; align-items:center; justify-content:center;
+    transition:border-color .2s, background .2s;
+  }
+  .card:hover .frame .play{border-color:var(--accent); background:rgba(32,178,170,.1);}
+  .card .frame .play::before{
+    content:"";
+    border-left:12px solid var(--text);
+    border-top:7px solid transparent;
+    border-bottom:7px solid transparent;
+    margin-left:3px;
+  }
+  .card .frame .tc{
+    position:absolute;
+    bottom:10px; left:12px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    color:var(--text-dim);
+    background:rgba(0,0,0,.5);
+    padding:2px 6px;
+    border-radius:3px;
+  }
+  .card .frame .badge{
+    position:absolute;
+    top:10px; right:12px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    color:var(--accent);
+    letter-spacing:.05em;
+    z-index:2;
+  }
+  .frame-video iframe{
+    width:100%;
+    height:100%;
+    border:0;
+    display:block;
+    background:#000;
+  }
+  .expand-btn{
+    position:absolute;
+    top:10px; left:12px;
+    z-index:3;
+    width:30px; height:30px;
+    border-radius:6px;
+    border:1px solid var(--line);
+    background:rgba(0,0,0,.55);
+    color:var(--text);
+    font-size:15px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    transition:border-color .2s, color .2s, background .2s;
+  }
+  .expand-btn:hover{
+    border-color:var(--accent);
+    color:var(--accent);
+    background:rgba(0,0,0,.75);
+  }
+  .fs-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(10,9,7,.94);
+    z-index:1000;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:5vw;
+  }
+  .fs-overlay.open{display:flex;}
+  .fs-overlay .fs-box{
+    width:100%;
+    max-width:1100px;
+    aspect-ratio:16/9;
+    position:relative;
+  }
+  .fs-overlay iframe{
+    width:100%;
+    height:100%;
+    border:0;
+    border-radius:6px;
+    background:#000;
+  }
+  .fs-close{
+    position:absolute;
+    top:-46px; right:0;
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    color:var(--text-dim);
+    background:none;
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:8px 16px;
+    cursor:pointer;
+    transition:color .2s, border-color .2s;
+  }
+  .fs-close:hover{color:var(--accent); border-color:var(--accent);}
+  .card .body{padding:22px 22px 26px;}
+  .card .body h3{
+    font-size:19px;
+    font-weight:600;
+    margin-bottom:8px;
+  }
+  .card .body p{
+    color:var(--text-dim);
+    font-size:14px;
+    line-height:1.6;
+    margin-bottom:14px;
+  }
+  .card .tags{display:flex; gap:8px; flex-wrap:wrap;}
+  .card .tags span{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    color:var(--text-dim);
+    border:1px solid var(--line);
+    padding:4px 8px;
+    border-radius:20px;
+  }
+
+  /* ---------- WHY WORK WITH ME ---------- */
+  .why-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(230px,1fr));
+    gap:2px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .why-item{
+    background:var(--bg);
+    padding:30px 26px;
+  }
+  .why-item .n{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--accent);
+    font-size:12px;
+    margin-bottom:14px;
+  }
+  .why-item h4{font-size:17px; margin-bottom:8px; font-weight:600;}
+  .why-item p{color:var(--text-dim); font-size:13.5px; line-height:1.6;}
+
+  /* ---------- CONTACT ---------- */
+  .contact{
+    text-align:center;
+    padding-top:120px;
+    padding-bottom:70px;
+  }
+  .contact h2{
+    font-family:'Bebas Neue', sans-serif;
+    font-size:clamp(40px,8vw,90px);
+    line-height:.95;
+  }
+  .contact h2 span{color:var(--accent);}
+  .contact p.lead{
+    color:var(--text-dim);
+    max-width:480px;
+    margin:22px auto 40px;
+    font-size:16px;
+    line-height:1.7;
+  }
+  .contact-links{
+    display:flex;
+    justify-content:center;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .contact-links a{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    color:var(--text);
+    text-decoration:none;
+    border:1px solid var(--line);
+    padding:14px 26px;
+    border-radius:30px;
+    transition:border-color .2s, color .2s, background .2s, transform .2s;
+  }
+  .contact-links a:hover{
+    border-color:var(--accent);
+    color:var(--accent);
+    background:rgba(32,178,170,.06);
+    transform:translateY(-3px);
+  }
+  footer{
+    text-align:center;
+    padding:30px 6vw 40px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--text-dim);
+    border-top:1px solid var(--line);
+  }
+
+  ::selection{background:var(--accent); color:#14120f;}
+  a:focus-visible, .track:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">SIMRAN<span>.</span></div>
+  <div class="links">
+    <div class="contact-info">
+      <a href="mailto:hiisimran004@gmail.com">hiisimran004@gmail.com</a>
+      <a href="https://wa.me/917807603811" target="_blank" rel="noopener">7807603811</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <h1 class="hi-line hero-in d1">Hi, I'm Simran</h1>
+  <div class="role role-center hero-in d2">Cuts that keep people watching</div>
+  <p class="sub hero-in d3">Four months into freelance editing, three client projects delivered. I turn raw footage into cinematic B-roll, clean talking-head cuts, and long-form YouTube content that holds attention from the first second — and I'm just getting started.</p>
+
+  <div class="scrubber-wrap hero-in d4" id="scrubber">
+    <div class="scrubber-top">
+      <span class="rec">EDITING SINCE MONTH 01</span>
+      <span>PROJECT_REEL.timeline</span>
+    </div>
+    <div class="track">
+      <div class="waveform" aria-hidden="true">
+        <span style="animation-delay:0s"></span><span style="animation-delay:.1s"></span>
+        <span style="animation-delay:.2s"></span><span style="animation-delay:.3s"></span>
+        <span style="animation-delay:.4s"></span><span style="animation-delay:.5s"></span>
+        <span style="animation-delay:.6s"></span><span style="animation-delay:.7s"></span>
+        <span style="animation-delay:.8s"></span><span style="animation-delay:.9s"></span>
+        <span style="animation-delay:1s"></span><span style="animation-delay:1.1s"></span>
+        <span style="animation-delay:1.2s"></span><span style="animation-delay:1.3s"></span>
+        <span style="animation-delay:1.4s"></span><span style="animation-delay:1.5s"></span>
+        <span style="animation-delay:1.6s"></span><span style="animation-delay:1.7s"></span>
+        <span style="animation-delay:1.8s"></span><span style="animation-delay:1.9s"></span>
+      </div>
+      <div class="fill"></div>
+      <div class="playhead"></div>
+      <div class="marker" style="left:9%"><div class="diamond"></div><span>CLIENT 01</span></div>
+      <div class="marker" style="left:20%"><div class="diamond"></div><span>CLIENT 02</span></div>
+      <div class="marker" style="left:33%"><div class="diamond"></div><span>CLIENT 03</span></div>
+    </div>
+    <div class="scrubber-bottom">
+      <span>MONTH 00</span>
+      <span>MONTH 04 — TODAY</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section id="about" class="reveal">
+  <div class="sec-head">
+    <h2>About</h2>
+    <span class="tag mono">00 / INTRO</span>
+  </div>
+  <div class="about-grid">
+    <div class="stat-list">
+      <div class="stat">
+        <div class="num">4</div>
+        <div class="label">MONTHS FREELANCING</div>
+      </div>
+      <div class="stat">
+        <div class="num">3</div>
+        <div class="label">CLIENT PROJECTS DELIVERED</div>
+      </div>
+      <div class="stat">
+        <div class="num">100%</div>
+        <div class="label">DIRECT COMMUNICATION</div>
+      </div>
+    </div>
+    <div>
+      <p>I'm <strong>Simran</strong>, a freelance video editor. I started editing four months ago and moved straight into client work — three projects in, and each one has sharpened how I think about pacing, hooks, and cuts that don't waste a viewer's attention.</p>
+      <p>I'm new to freelancing, not new to caring about the details. Every edit I take on gets the same attention: clean transitions, footage that's trimmed to what actually matters, and a final cut built for how people actually watch — on their phone, in the first three seconds, deciding whether to keep scrolling.</p>
+      <p>My focus is <strong>short-form content, Reels, and long-form YouTube edits</strong> — from cinematic B-roll sequences to clean talking-head videos, cut for whatever platform and format the project needs.</p>
+    </div>
+  </div>
+
+  <div class="tools">
+    <div class="tool-row">
+      <span class="ch">V1</span>
+      <span class="name">Premiere Pro</span>
+      <span class="desc">Cutting, timing, colour and sound for every project</span>
+    </div>
+    <div class="tool-row">
+      <span class="ch">V2</span>
+      <span class="name">DaVinci Resolve</span>
+      <span class="desc">Colour grading</span>
+    </div>
+    <div class="tool-row">
+      <span class="ch">V3</span>
+      <span class="name">CapCut</span>
+      <span class="desc">Fast-turnaround reels and short-form edits</span>
+    </div>
+    <div class="tool-row">
+      <span class="ch">A1</span>
+      <span class="name">Canva</span>
+      <span class="desc">Quick design and layout work</span>
+    </div>
+    <div class="tool-row">
+      <span class="ch">A2</span>
+      <span class="name">After Effects <span style="font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-dim); border:1px solid var(--line); padding:2px 8px; border-radius:20px; margin-left:8px;">learning</span></span>
+      <span class="desc">Currently building motion graphics skills</span>
+    </div>
+  </div>
+
+  <div class="languages">
+    <div class="lang-item"><span class="flag">🇮🇳</span> Hindi</div>
+    <div class="lang-item"><span class="flag">🇬🇧</span> English</div>
+  </div>
+</section>
+
+<!-- ============ WORK ============ -->
+<section id="work" class="reveal">
+  <div class="sec-head">
+    <h2>Selected Work</h2>
+    <span class="tag mono">01 / PROJECTS</span>
+  </div>
+
+  <div class="work-tabs">
+    <button class="tab-btn active" data-cat="broll">B-Roll Edits</button>
+    <button class="tab-btn" data-cat="talking">Talking Head Videos</button>
+    <button class="tab-btn" data-cat="longform">Long Form Content (YouTube Vlogs)</button>
+    <button class="tab-btn" data-cat="ads">Ad Edit</button>
+  </div>
+
+  <div class="cat-desc-wrap">
+    <p class="cat-desc cat-visible" data-cat="broll">Cinematic B-roll editing that transforms raw footage into visually engaging sequences with smooth transitions, sound design, and color grading.</p>
+    <p class="cat-desc" data-cat="talking">Professional talking head video editing with clean cuts, premium captions, smooth pacing, and polished visuals that keep viewers engaged and clearly communicate the message.</p>
+    <p class="cat-desc" data-cat="longform">Professional YouTube video editing with engaging storytelling, strategic pacing, polished visuals, and immersive sound design for maximum viewer retention.</p>
+    <p class="cat-desc" data-cat="ads">Ad edit built for quick attention and clear messaging — fast-paced cuts, strong hook, and pacing designed to hold viewers through the call-to-action.</p>
+  </div>
+
+  <div class="work-grid">
+
+    <div class="card" data-cat="broll">
+      <div class="frame frame-video">
+        <button class="expand-btn" onclick="openFS('https://drive.google.com/file/d/1h5hgT6XqZjQuQobfredZIYLqejkeL439/preview')" aria-label="View fullscreen">⤢</button>
+        <iframe src="https://drive.google.com/file/d/1h5hgT6XqZjQuQobfredZIYLqejkeL439/preview" allow="autoplay" allowfullscreen></iframe>
+      </div>
+      <div class="body">
+        <h3>B-Roll Edit 1</h3>
+        <div class="tags"><span>B-Roll</span><span>Short-form</span></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="talking">
+      <div class="frame frame-video">
+        <button class="expand-btn" onclick="openFS('https://drive.google.com/file/d/1AiYOkBj2OIG05ElXEZXAP40AbPvGcgGJ/preview')" aria-label="View fullscreen">⤢</button>
+        <iframe src="https://drive.google.com/file/d/1AiYOkBj2OIG05ElXEZXAP40AbPvGcgGJ/preview" allow="autoplay" allowfullscreen></iframe>
+      </div>
+      <div class="body">
+        <h3>Talking Head Video 1</h3>
+        <div class="tags"><span>Talking Head</span><span>Short-form</span></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="longform">
+      <div class="frame frame-video">
+        <button class="expand-btn" onclick="openFS('https://drive.google.com/file/d/1GM8anUhPR8YnyZTqQs5ImF4w87JLj-3I/preview')" aria-label="View fullscreen">⤢</button>
+        <iframe src="https://drive.google.com/file/d/1GM8anUhPR8YnyZTqQs5ImF4w87JLj-3I/preview" allow="autoplay" allowfullscreen></iframe>
+      </div>
+      <div class="body">
+        <h3>Long Form Content (YouTube Vlog)</h3>
+        <div class="tags"><span>Long-form</span><span>YouTube</span></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="ads">
+      <div class="frame frame-video">
+        <button class="expand-btn" onclick="openFS('https://drive.google.com/file/d/1PgBKQSmZCyszn4vOYkuU2vqmElJOMf3x/preview')" aria-label="View fullscreen">⤢</button>
+        <iframe src="https://drive.google.com/file/d/1PgBKQSmZCyszn4vOYkuU2vqmElJOMf3x/preview" allow="autoplay" allowfullscreen></iframe>
+      </div>
+      <div class="body">
+        <h3>Ad Edit</h3>
+        <div class="tags"><span>Ads</span><span>Short-form</span></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="broll">
+      <div class="frame frame-video">
+        <button class="expand-btn" onclick="openFS('https://drive.google.com/file/d/1pxthcUY0_P7nRbH5H6FQIBVLlDKnmHVn/preview')" aria-label="View fullscreen">⤢</button>
+        <iframe src="https://drive.google.com/file/d/1pxthcUY0_P7nRbH5H6FQIBVLlDKnmHVn/preview" allow="autoplay" allowfullscreen></iframe>
+      </div>
+      <div class="body">
+        <h3>B-Roll Edit 2</h3>
+        <div class="tags"><span>B-Roll</span><span>Short-form</span></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="talking">
+      <div class="frame frame-video">
+        <button class="expand-btn" onclick="openFS('https://drive.google.com/file/d/1xb_zri8stM5ooZ8r3CzZM5DMxpVz6vN9/preview')" aria-label="View fullscreen">⤢</button>
+        <iframe src="https://drive.google.com/file/d/1xb_zri8stM5ooZ8r3CzZM5DMxpVz6vN9/preview" allow="autoplay" allowfullscreen></iframe>
+      </div>
+      <div class="body">
+        <h3>Talking Head Video 2</h3>
+        <div class="tags"><span>Talking Head</span><span>Short-form</span></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="talking">
+      <div class="frame frame-video">
+        <button class="expand-btn" onclick="openFS('https://drive.google.com/file/d/1u74y6CwL_7eUsS15kCohfXKaxQrgstnm/preview')" aria-label="View fullscreen">⤢</button>
+        <iframe src="https://drive.google.com/file/d/1u74y6CwL_7eUsS15kCohfXKaxQrgstnm/preview" allow="autoplay" allowfullscreen></iframe>
+      </div>
+      <div class="body">
+        <h3>Talking Head Video 3</h3>
+        <div class="tags"><span>Talking Head</span><span>Short-form</span></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="talking">
+      <div class="frame frame-video">
+        <button class="expand-btn" onclick="openFS('https://drive.google.com/file/d/1dJkWqRuoiO44YdRBAQIciVPnYwV4wVo0/preview')" aria-label="View fullscreen">⤢</button>
+        <iframe src="https://drive.google.com/file/d/1dJkWqRuoiO44YdRBAQIciVPnYwV4wVo0/preview" allow="autoplay" allowfullscreen></iframe>
+      </div>
+      <div class="body">
+        <h3>Talking Head Video 4</h3>
+        <div class="tags"><span>Talking Head</span><span>Short-form</span></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="talking">
+      <div class="frame frame-video">
+        <button class="expand-btn" onclick="openFS('https://drive.google.com/file/d/1ABHHFrwEoNVa2RAofP7mknUVxH9AFvHk/preview')" aria-label="View fullscreen">⤢</button>
+        <iframe src="https://drive.google.com/file/d/1ABHHFrwEoNVa2RAofP7mknUVxH9AFvHk/preview" allow="autoplay" allowfullscreen></iframe>
+      </div>
+      <div class="body">
+        <h3>Talking Head Video 5</h3>
+        <div class="tags"><span>Talking Head</span><span>Short-form</span></div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="talking">
+      <div class="frame frame-video">
+        <button class="expand-btn" onclick="openFS('https://drive.google.com/file/d/1ZiWId_dFKeeYA1FbWJVHBoTzlbxUj-Ij/preview')" aria-label="View fullscreen">⤢</button>
+        <iframe src="https://drive.google.com/file/d/1ZiWId_dFKeeYA1FbWJVHBoTzlbxUj-Ij/preview" allow="autoplay" allowfullscreen></iframe>
+      </div>
+      <div class="body">
+        <h3>Talking Head Video 6</h3>
+        <div class="tags"><span>Talking Head</span><span>Short-form</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+<section class="reveal">
+  <div class="sec-head">
+    <h2>Why Work With Me</h2>
+    <span class="tag mono">02 / VALUE</span>
+  </div>
+  <div class="why-grid">
+    <div class="why-item">
+      <div class="n mono">01</div>
+      <h4>Fast turnaround</h4>
+      <p>Small client list right now means your edit gets full attention, not a queue.</p>
+    </div>
+    <div class="why-item">
+      <div class="n mono">02</div>
+      <h4>Direct communication</h4>
+      <p>You talk to the editor, not an account manager. Feedback goes straight into the next cut.</p>
+    </div>
+    <div class="why-item">
+      <div class="n mono">03</div>
+      <h4>Trend-aware editing</h4>
+      <p>Built for how people actually watch — fast hooks, clean pacing, no dead time.</p>
+    </div>
+    <div class="why-item">
+      <div class="n mono">04</div>
+      <h4>Building rates</h4>
+      <p>Early-freelance pricing while I grow my client list — good work, fair cost.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section id="contact" class="contact">
+  <h2 class="stagger-in s1">Let's cut your<br><span>next video.</span></h2>
+  <p class="lead stagger-in s2">Got footage that needs a story? Send it over — Reels, YouTube, talking-head content, whatever you're working on.</p>
+  <div class="contact-links stagger-in s3">
+    <a href="mailto:hiisimran004@gmail.com">EMAIL</a>
+    <a href="https://wa.me/917807603811" target="_blank" rel="noopener">WHATSAPP</a>
+  </div>
+</section>
+
+<footer>SIMRAN — FREELANCE VIDEO EDITOR — © 2026</footer>
+
+<div class="fs-overlay" id="fsOverlay">
+  <div class="fs-box">
+    <button class="fs-close" onclick="closeFS()">✕ CLOSE</button>
+    <iframe id="fsFrame" src="" allow="autoplay; fullscreen" allowfullscreen></iframe>
+  </div>
+</div>
+
+<script>
+  const revealEls = document.querySelectorAll('.reveal, .work-grid, .why-grid, .contact');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, {threshold:.15});
+  revealEls.forEach(el=>io.observe(el));
+
+  // work category tabs
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const workCards = document.querySelectorAll('.work-grid .card');
+  const catDescs = document.querySelectorAll('.cat-desc');
+  function setTab(cat){
+    tabBtns.forEach(b=>b.classList.toggle('active', b.dataset.cat === cat));
+    workCards.forEach(c=>c.classList.toggle('cat-visible', c.dataset.cat === cat));
+    catDescs.forEach(d=>d.classList.toggle('cat-visible', d.dataset.cat === cat));
+  }
+  tabBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=> setTab(btn.dataset.cat));
+  });
+  setTab('broll');
+
+  function openFS(url){
+    document.getElementById('fsFrame').src = url;
+    document.getElementById('fsOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeFS(){
+    document.getElementById('fsOverlay').classList.remove('open');
+    document.getElementById('fsFrame').src = '';
+    document.body.style.overflow = '';
+  }
+  document.getElementById('fsOverlay').addEventListener('click', function(e){
+    if(e.target === this) closeFS();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') closeFS();
+  });
+</script>
+
+</body>
+</html>
